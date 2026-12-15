@@ -1,134 +1,133 @@
-# HandSync — يد روبوتية تُدار بحركة اليد
+# HandSync — a robotic hand driven by hand movement
 
-**English summary:** HandSync is a robotic hand that mirrors the movement of a human hand captured by a phone camera. The Android app tracks 21 hand landmarks on the device, converts them into five finger angles, and streams them over Bluetooth LE to an ESP32 that drives five servos through a PCA9685 board. The app is organised as six sections: live hand control, gesture recognition, Arabic finger spelling, team recognition, learning mode, and history with statistics. There is also a browser version of the same six sections. Everything runs on the phone; no image is uploaded. The team tested it on the physical build and the hand drives the servos.
+**Summary:** HandSync is a robotic hand that mirrors the movement of a human hand captured by a phone camera. The Android app tracks 21 hand landmarks on the device, converts them into five finger angles, and streams them over Bluetooth LE to an ESP32 that drives five servos through a PCA9685 board. The app is organised as six sections: live hand control, gesture recognition, Arabic finger spelling, team recognition, learning mode, and history with statistics. There is also a browser version of the same six sections. Everything runs on the phone; no image is uploaded. The team tested it on the physical build and the hand drives the servos.
 
 ---
 
-## نظرة عامة
+## Overview
 
-المشروع: يد روبوتية تحاكي حركة يد المستخدم من كاميرا الموبايل، بدون لابتوب أثناء التشغيل.
-كل المعالجة تحدث على الموبايل نفسه، ولا تُرفع أي صورة ولا أي بيانات.
+The project is a robotic hand that mimics the user's hand from a phone camera, with no laptop involved while it runs. All processing happens on the phone itself, and no image or data is uploaded anywhere.
 
-- نسخة الويب المنشورة: <https://seif665.github.io/HandSync/>
-- النسخة الأصلية قبل إعادة البناء: <https://github.com/seif665/HandSync-original>
+- Published web version: <https://seif665.github.io/HandSync/>
+- The original version, before the rebuild: <https://github.com/seif665/HandSync-original>
 
-## المعمارية
+## Architecture
 
 ```
-كاميرا الموبايل (CameraX)
-        │  إطارات الفيديو
+Phone camera (CameraX)
+        │  video frames
         ▼
-MediaPipe على الجهاز
+MediaPipe on the device
 (Hand Landmarker / Gesture Recognizer)
-        │  ٢١ نقطة لليد  →  زاوية انثناء لكل إصبع (٠–١٨٠)
+        │  21 hand landmarks  →  a bend angle per finger (0–180)
         ▼
-طبقة التحكم في التطبيق
-(تسليح يدوي + إرسال بمعدل ٢٠ مرة/ثانية + أمر STOP عند فقدان اليد)
-        │  Bluetooth LE: خدمة FFE0 / خاصية FFE1
+Control layer in the app
+(manual arming + sending at 20 Hz + STOP when the hand is lost)
+        │  Bluetooth LE: service FFE0 / characteristic FFE1
         ▼
 ESP32  (firmware/handsync_esp32.ino)
         │  I2C
         ▼
-PCA9685  →  ٥ سيرفوهات: إبهام، سبابة، وسطى، بنصر، خنصر
+PCA9685  →  5 servos: thumb, index, middle, ring, pinky
 ```
 
-النسخة الأصلية كانت تعتمد على اللابتوب والكاميرا الخارجية؛ النسخة الحالية تعمل على الموبايل وحده.
+The original version relied on a laptop and an external camera; the current one runs on the phone alone.
 
-## الأقسام الستة
+## The six sections
 
-| القسم | ما يفعله | الحالة |
+| Section | What it does | Status |
 |---|---|---|
-| التحكم المباشر باليد | يقرأ اليد ويرسل الخمس زوايا إلى ESP32، مع تسليح يدوي وSTOP عند فقدان اليد | يعمل، ومُختبَر على البناء الفيزيائي: حركة اليد تحرّك السيرفوهات |
-| التعرف على الإيماءات | كف مفتوح، قبضة، علامة النصر، إبهام لأعلى، مع نسبة الثقة | يعمل |
-| مساعد لغة الإشارة | تجميع حروف متهجّاة بالأصابع في كلمة ونطقها بالصوت | يعمل، وخريطة الحروف اصطلاح المشروع (انظر أدناه) |
-| التعرف على الفريق | لكل عضو نمط أصابع، ويظهر اسمه ورقمه وصورته | يعمل، والبيانات ناقصة: ١٨ اسماً بلا أرقام ولا صور |
-| وضع التعلم | يعرض إيماءة مطلوبة ويحكم على محاولة المستخدم ويحفظ النتيجة | يعمل |
-| السجل والإحصائيات | كل إيماءة مُعرَّفة تُحفظ على الموبايل مع العدّادات | يعمل |
+| Live hand control | Reads the hand and sends the five angles to the ESP32, with manual arming and STOP on hand loss | Works, and tested on the physical build: hand movement drives the servos |
+| Gesture recognition | Open palm, fist, victory, thumbs up, with a confidence score | Works |
+| Sign language assistant | Collects finger-spelled letters into a word and speaks it | Works; the letter mapping is this project's own convention (see below) |
+| Team recognition | Each member has a finger pattern; their name, number and photo appear | Works; the data is incomplete: 18 names with no numbers or photos |
+| Learning mode | Shows a target gesture, judges the user's attempt, keeps the score | Works |
+| History and statistics | Every recognised gesture is saved on the phone with counts | Works |
 
-## بنية المجلدات
+## Folder structure
 
 ```
 .
-├── android-native/          تطبيق أندرويد (Kotlin)
+├── android-native/          Android app (Kotlin)
 │   ├── app/src/main/java/com/handsync/nativeapp/
-│   │   ├── MainMenuActivity.kt      الشاشة الرئيسية بالأقسام الستة
-│   │   ├── MainActivity.kt          التحكم المباشر باليد + BLE
-│   │   ├── GestureActivity.kt       التعرف على الإيماءات
-│   │   ├── SignActivity.kt          مساعد لغة الإشارة
-│   │   ├── TeamActivity.kt          التعرف على الفريق
-│   │   ├── LearningActivity.kt      وضع التعلم
-│   │   ├── HistoryActivity.kt       السجل والإحصائيات
-│   │   ├── Esp32BleClient.kt        اتصال ESP32
-│   │   ├── HandAngles.kt            حساب انثناء الأصابع
-│   │   ├── FingerPattern.kt         نمط الأصابع وتثبيته
-│   │   ├── TeamRoster.kt            قراءة قائمة الفريق
-│   │   ├── SignAlphabet.kt          الحروف وبناء الكلمة
-│   │   ├── HistoryStore.kt          حفظ السجل
-│   │   └── GestureLabels.kt         أسماء الإيماءات
-│   ├── app/src/main/assets/         الموديلات + team.json + signs.json
-│   └── app/src/test/                اختبارات الوحدة
-├── src/                     نسخة الويب (React + Vite)
-├── public/mediapipe/        ملفات wasm والموديلات، محلية للنسخة الاحتياطية
-├── firmware/                برنامج ESP32 + دليل التوصيل بالعربية
-├── docs/                    نسخة الويب المبنية والمنشورة على GitHub Pages
-├── prepare-assets.sh        ينسخ ملفات MediaPipe إلى public/
-└── CHANGES-android.md, CHANGES-web.md   سجل التغييرات
+│   │   ├── MainMenuActivity.kt      home screen with the six sections
+│   │   ├── MainActivity.kt          live hand control + BLE
+│   │   ├── GestureActivity.kt       gesture recognition
+│   │   ├── SignActivity.kt          sign language assistant
+│   │   ├── TeamActivity.kt          team recognition
+│   │   ├── LearningActivity.kt      learning mode
+│   │   ├── HistoryActivity.kt       history and statistics
+│   │   ├── Esp32BleClient.kt        ESP32 connection
+│   │   ├── HandAngles.kt            finger bend calculation
+│   │   ├── FingerPattern.kt         finger patterns and stabilisation
+│   │   ├── TeamRoster.kt            reads the team list
+│   │   ├── SignAlphabet.kt          letters and word building
+│   │   ├── HistoryStore.kt          saves the log
+│   │   └── GestureLabels.kt         gesture display names
+│   ├── app/src/main/assets/         models + team.json + signs.json
+│   └── app/src/test/                unit tests
+├── src/                     web version (React + Vite)
+├── public/mediapipe/        wasm and model files, local to the site
+├── firmware/                ESP32 sketch + wiring guide
+├── docs/                    the built web app, published on GitHub Pages
+├── prepare-assets.sh        copies the MediaPipe files into public/
+└── CHANGES-android.md, CHANGES-web.md   change logs
 ```
 
-## بناء تطبيق أندرويد
+## Building the Android app
 
-المتطلبات: Android Studio (أو سطر أوامر) + Android SDK 35 + JDK 17.
+Requirements: Android Studio (or the command line) + Android SDK 35 + JDK 17.
 
 ```bash
 cd android-native
 echo "sdk.dir=/path/to/Android/Sdk" > local.properties
-./gradlew assembleDebug          # الملف الناتج: app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # اختبارات الوحدة
+./gradlew assembleDebug          # output: app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest      # unit tests
 ```
 
-النسخة الحالية مبنية لمعالج arm64 فقط لتقليل حجم الملف. لإصدار يشتغل على أجهزة أقدم، احذف سطر `abiFilters` من `app/build.gradle.kts`.
+The current build targets the arm64 architecture only, to keep the file small. For a build that also runs on older devices, remove the `abiFilters` line from `app/build.gradle.kts`.
 
-## تشغيل نسخة الويب
+## Running the web app
 
 ```bash
 npm install
-./prepare-assets.sh     # ينسخ wasm وينزّل الموديلين إلى public/mediapipe
-npm run build           # الناتج في dist/
-npm run dev             # للتطوير على المنفذ 3000
+./prepare-assets.sh     # copies the wasm and downloads the two models into public/mediapipe
+npm run build           # output in dist/
+npm run dev             # development on port 3000
 ```
 
-نسخة الويب تحتاج كاميرا و HTTPS (أو localhost). متصفح Chrome على أندرويد يدعم أيضاً Web Bluetooth، وهو ما يحتاجه قسم التحكم باليد من المتصفح.
+The web version needs a camera and HTTPS (or localhost). Chrome on Android also supports Web Bluetooth, which is what the browser version of the hand control section needs.
 
-## العتاد والتوصيل
+## Hardware and wiring
 
-| القطعة | العدد |
+| Part | Quantity |
 |---|---|
-| ESP32 DevKit | ١ |
-| PCA9685 (١٦ قناة، I2C) | ١ |
-| سيرفو MG996R أو MG995 | ٥ |
-| مزوّد ٥–٦ فولت بتيار كافٍ للسيرفوهات (مثلاً LM2596 من ١٢ فولت) | ١ |
-| أرضي مشترك بين المزوّد وPCA9685 وESP32 | — |
+| ESP32 DevKit | 1 |
+| PCA9685 (16 channel, I2C) | 1 |
+| MG996R or MG995 servo | 5 |
+| 5–6 V supply with enough current for the servos (for example an LM2596 fed from 12 V) | 1 |
+| Common ground between the supply, the PCA9685 and the ESP32 | — |
 
-التوصيل: `GPIO21 → SDA`، `GPIO22 → SCL`، `3V3 → VCC`، `GND → GND`، والسيرفوهات على القنوات ٠ إلى ٤ بالترتيب: إبهام، سبابة، وسطى، بنصر، خنصر.
-التفاصيل الكاملة والمعايرة الآمنة في `firmware/README.md`، ولا تُشغّل السيرفوهات وهي موصولة بالميكانيكا قبل معايرة الحدود.
+Wiring: `GPIO21 → SDA`, `GPIO22 → SCL`, `3V3 → VCC`, `GND → GND`, and the servos on channels 0 to 4 in this order: thumb, index, middle, ring, pinky.
+Full details and safe calibration are in `firmware/README.md`. Do not run the servos while they are attached to the mechanism before the limits are calibrated.
 
-## ما تم اختباره
+## What has been tested
 
-اختبار الفريق على البناء الفيزيائي:
-- النظام جُرِّب على اليد الروبوتية الفعلية، وحركة اليد تُحرِّك السيرفوهات. هذا اختبار الفريق على العتاد، وليس قياساً أجريناه نحن.
+The team's test on the physical build:
+- The system was tried on the actual robotic hand, and hand movement drives the servos. This is the team's test on the hardware, not a measurement we made.
 
-ما تحققنا منه نحن:
-- تطبيق أندرويد: البناء ناجح (`assembleDebug`)، و٢٢ اختبار وحدة تمر (أسماء الإيماءات، نمط الأصابع، سجل الإحصاءات، الحروف وبناء الكلمة).
-- نسخة الويب: البناء ناجح، وجُرّبت في Chrome، والموديل وwasm يُخدمان من الموقع نفسه بدون CDN، والنسخة منشورة وتعمل.
+What we verified ourselves:
+- Android app: the build succeeds (`assembleDebug`), and 22 unit tests pass (gesture labels, finger patterns, the history log, letters and word building).
+- Web version: the build succeeds, it was tried in Chrome, the model and wasm are served from the site itself with no CDN, and the published version works.
 
-## ملاحظات صريحة
+## Honest notes
 
-- خريطة الحروف العربية في `android-native/app/src/main/assets/signs.json` هي اصطلاح هذا المشروع: لكل حرف نمط أصابع واحد. وهي ليست جدول لغة الإشارة العربية الرسمي، ويجب استبدالها بالجدول الرسمي إن توفّر.
-- نطق الكلمة يعتمد على وجود صوت عربي مثبّت على الموبايل؛ وبدونه تظهر الكلمة على الشاشة ويُنبّه التطبيق.
-- قائمة الفريق في `team.json` فيها ١٨ اسماً حقيقياً بلا أرقام ولا صور، وأربعة أماكن مؤقتة.
-- الموديلات المستخدمة من MediaPipe برخصة Apache-2.0، ومصادرها مذكورة في `android-native/README.md`.
+- The Arabic letter mapping in `android-native/app/src/main/assets/signs.json` is this project's own convention: one finger pattern per letter. It is not the official Arabic sign language chart, and it should be replaced with the official chart if one is available.
+- Speaking the word depends on an Arabic voice being installed on the phone; without one the word still appears on screen and the app says so.
+- The team list in `team.json` holds 18 real names with no numbers and no photos, plus four placeholder slots.
+- The models used are from MediaPipe under the Apache-2.0 licence; their sources are listed in `android-native/README.md`.
 
-## فريق العمل — Team
+## Team
 
 @seif665  
 @ahmedzaky74  
@@ -141,4 +140,4 @@ npm run dev             # للتطوير على المنفذ 3000
 @mai-3ssam7  
 @shadwaesam112-ctrl  
 @me8553972_cmyk  
-@HaneenRamadan01
+@HaneenRamadan01  

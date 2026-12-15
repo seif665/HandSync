@@ -1,32 +1,37 @@
 # HANDSYNC AI — Android Native
 
-تطبيق Kotlin أصلي يستخدم CameraX وMediaPipe Hand Landmarker لمعالجة اليد محليًا، ويتصل بيد ESP32 عبر BLE. UUIDs ورسائل المحركات مطابقة لـ`firmware/handsync_esp32.ino` في جذر المستودع.
+A native Kotlin app that uses CameraX and the MediaPipe Hand Landmarker to process the hand locally, and talks to the ESP32 hand over BLE. The UUIDs and motor messages match `firmware/handsync_esp32.ino` in the repository root.
 
-## إعداد Android Studio
+## Android Studio setup
 
-1. ثبّت Android Studio وAndroid SDK Platform 35.
-2. نموذج MediaPipe `hand_landmarker.task` مضمن في `app/src/main/assets/`.
-3. افتح مجلد `android-native` في Android Studio وانتظر Gradle Sync.
-4. صِل هاتف Android حقيقيًا عبر USB مع تفعيل Developer options وUSB debugging.
-5. شغّل التطبيق وامنح صلاحيات Camera وNearby devices.
-6. اتصل بـ`HANDSYNC-ESP32`، ثم ابدأ الكاميرا. زر تسليح المحركات لا يعمل إلا بعد اتصال BLE ورؤية اليد.
+1. Install Android Studio and Android SDK Platform 35.
+2. The MediaPipe models `hand_landmarker.task` and `gesture_recognizer.task` are bundled in `app/src/main/assets/`.
+3. Open the `android-native` folder in Android Studio and wait for the Gradle sync.
+4. Connect a real Android phone over USB with Developer options and USB debugging enabled.
+5. Run the app and grant the Camera and Nearby devices permissions.
+6. Connect to `HANDSYNC-ESP32`, then start the camera. The motor arming button does nothing until BLE is connected and a hand is visible.
 
-## بناء APK للاختبار
+## Building a test APK
 
 ```bash
 cd android-native
 ./gradlew assembleDebug
 ```
 
-ينتج APK الاختبار في `app/build/outputs/apk/debug/app-debug.apk`. يتطلب البناء Android SDK وJDK مثبتين. استخدم **Build > Build APK(s)** من Android Studio إذا لم يكن SDK متاحًا في سطر الأوامر.
+This produces the test APK at `app/build/outputs/apk/debug/app-debug.apk`. The build needs the Android SDK and a JDK installed. Use **Build > Build APK(s)** in Android Studio if the SDK is not available on the command line.
 
-## بروتوكول BLE
+## BLE protocol
 
-- الخدمة: `0000ffe0-0000-1000-8000-00805f9b34fb`
-- خاصية الكتابة: `0000ffe1-0000-1000-8000-00805f9b34fb`
-- حزمة الحركة: `thumb,index,middle,ring,pinky`، مثال `0,35,90,120,45`
-- الإيقاف: `{"command":"STOP"}`
+- Service: `0000ffe0-0000-1000-8000-00805f9b34fb`
+- Write characteristic: `0000ffe1-0000-1000-8000-00805f9b34fb`
+- Movement packet: `thumb,index,middle,ring,pinky`, for example `0,35,90,120,45`
+- Stop: `{"command":"STOP"}`
 
-## السلامة
+## Safety
 
-الإخراج الفعلي يبدأ غير مسلّح. فقدان اليد يرسل STOP ويفصل التسليح. لاختبار أول مرة، افصل أذرع السيرفو عن الأصابع، وعاير حدود السيرفو والطاقة قبل توصيلها بالميكانيكا.
+Physical output starts disarmed. Losing the hand sends STOP and drops the arming. For the first test, disconnect the servo horns from the fingers and calibrate the servo limits and the power supply before attaching them to the mechanism.
+
+## Models and licences
+
+- `gesture_recognizer.task` and `hand_landmarker.task` come from the MediaPipe models published by Google, under the Apache-2.0 licence.
+- The app runs both models on the device; no image or landmark leaves the phone.

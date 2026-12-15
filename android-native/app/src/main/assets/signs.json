@@ -1,0 +1,119 @@
+{
+  "alphabet": "Arabic — project mapping",
+  "note": "This is this project's own mapping: each Arabic letter is one finger pattern (thumb to pinky, U = up, D = down). It is NOT the official Arabic sign-language fingerspelling chart; replace the patterns here with the official shapes if the team has that chart. locale is used for speaking the word.",
+  "locale": "ar",
+  "letters": [
+    {
+      "letter": "ا",
+      "pattern": "DUUUU"
+    },
+    {
+      "letter": "ب",
+      "pattern": "UDUUU"
+    },
+    {
+      "letter": "ت",
+      "pattern": "UUDUU"
+    },
+    {
+      "letter": "ث",
+      "pattern": "UUUDU"
+    },
+    {
+      "letter": "ج",
+      "pattern": "UUUUD"
+    },
+    {
+      "letter": "ح",
+      "pattern": "DDUUU"
+    },
+    {
+      "letter": "خ",
+      "pattern": "DUDUU"
+    },
+    {
+      "letter": "د",
+      "pattern": "DUUDU"
+    },
+    {
+      "letter": "ذ",
+      "pattern": "DUUUD"
+    },
+    {
+      "letter": "ر",
+      "pattern": "UDDUU"
+    },
+    {
+      "letter": "ز",
+      "pattern": "UDUDU"
+    },
+    {
+      "letter": "س",
+      "pattern": "UDUUD"
+    },
+    {
+      "letter": "ش",
+      "pattern": "UUDDU"
+    },
+    {
+      "letter": "ص",
+      "pattern": "UUDUD"
+    },
+    {
+      "letter": "ض",
+      "pattern": "UUUDD"
+    },
+    {
+      "letter": "ط",
+      "pattern": "DDDUU"
+    },
+    {
+      "letter": "ظ",
+      "pattern": "DDUDU"
+    },
+    {
+      "letter": "ع",
+      "pattern": "DDUUD"
+    },
+    {
+      "letter": "غ",
+      "pattern": "DUDDU"
+    },
+    {
+      "letter": "ف",
+      "pattern": "DUDUD"
+    },
+    {
+      "letter": "ق",
+      "pattern": "DUUDD"
+    },
+    {
+      "letter": "ك",
+      "pattern": "UDDDU"
+    },
+    {
+      "letter": "ل",
+      "pattern": "UDDUD"
+    },
+    {
+      "letter": "م",
+      "pattern": "UDUDD"
+    },
+    {
+      "letter": "ن",
+      "pattern": "UUDDD"
+    },
+    {
+      "letter": "ه",
+      "pattern": "DDDDU"
+    },
+    {
+      "letter": "و",
+      "pattern": "DDDUD"
+    },
+    {
+      "letter": "ي",
+      "pattern": "DDUDD"
+    }
+  ]
+}

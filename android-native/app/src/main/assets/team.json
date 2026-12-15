@@ -1,0 +1,137 @@
+{
+  "note": "pattern = five letters thumb to pinky, U = finger up, D = finger down. photo = file name inside assets/team/ or null. numbers are empty until the team sends them.",
+  "members": [
+    {
+      "name": "سيف الدين",
+      "number": "",
+      "pattern": "DUUUU",
+      "photo": null
+    },
+    {
+      "name": "شدوى",
+      "number": "",
+      "pattern": "UDUUU",
+      "photo": null
+    },
+    {
+      "name": "مي",
+      "number": "",
+      "pattern": "UUDUU",
+      "photo": null
+    },
+    {
+      "name": "أحمد ذكي",
+      "number": "",
+      "pattern": "UUUDU",
+      "photo": null
+    },
+    {
+      "name": "عبدالحليم",
+      "number": "",
+      "pattern": "UUUUD",
+      "photo": null
+    },
+    {
+      "name": "أحمد صبري",
+      "number": "",
+      "pattern": "DDUUU",
+      "photo": null
+    },
+    {
+      "name": "محمد وائل",
+      "number": "",
+      "pattern": "DUDUU",
+      "photo": null
+    },
+    {
+      "name": "آدم",
+      "number": "",
+      "pattern": "DUUDU",
+      "photo": null
+    },
+    {
+      "name": "حنين سعد",
+      "number": "",
+      "pattern": "DUUUD",
+      "photo": null
+    },
+    {
+      "name": "فرح",
+      "number": "",
+      "pattern": "UDDUU",
+      "photo": null
+    },
+    {
+      "name": "منار",
+      "number": "",
+      "pattern": "UDUDU",
+      "photo": null
+    },
+    {
+      "name": "حنين رمضان",
+      "number": "",
+      "pattern": "UDUUD",
+      "photo": null
+    },
+    {
+      "name": "أدهم",
+      "number": "",
+      "pattern": "UUDDU",
+      "photo": null
+    },
+    {
+      "name": "عبدالرحمن",
+      "number": "",
+      "pattern": "UUDUD",
+      "photo": null
+    },
+    {
+      "name": "عمر",
+      "number": "",
+      "pattern": "UUUDD",
+      "photo": null
+    },
+    {
+      "name": "محمد هشام",
+      "number": "",
+      "pattern": "DDDUU",
+      "photo": null
+    },
+    {
+      "name": "محمد السيد",
+      "number": "",
+      "pattern": "DDUDU",
+      "photo": null
+    },
+    {
+      "name": "سامح",
+      "number": "",
+      "pattern": "DDUUD",
+      "photo": null
+    },
+    {
+      "name": "Member 19",
+      "number": "",
+      "pattern": "DUDDU",
+      "photo": null
+    },
+    {
+      "name": "Member 20",
+      "number": "",
+      "pattern": "DUDUD",
+      "photo": null
+    },
+    {
+      "name": "Member 21",
+      "number": "",
+      "pattern": "DUUDD",
+      "photo": null
+    },
+    {
+      "name": "Member 22",
+      "number": "",
+      "pattern": "UDDDU",
+      "photo": null
+    }
+  ]
+}

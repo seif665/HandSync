@@ -127,3 +127,18 @@ npm run dev             # للتطوير على المنفذ 3000
 - نطق الكلمة يعتمد على وجود صوت عربي مثبّت على الموبايل؛ وبدونه تظهر الكلمة على الشاشة ويُنبّه التطبيق.
 - قائمة الفريق في `team.json` فيها ١٨ اسماً حقيقياً بلا أرقام ولا صور، وأربعة أماكن مؤقتة.
 - الموديلات المستخدمة من MediaPipe برخصة Apache-2.0، ومصادرها مذكورة في `android-native/README.md`.
+
+## فريق العمل — Team
+
+- seif665
+- ahmedzaky74
+- cvzvt9whfc-png
+- ahmedhi853-dev
+- Ahmedelboghdadyy
+- Haneen-saad
+- raghadyousry137
+- Medo_Elsayed
+- mai-3ssam7
+- shadwaesam112-ctrl
+- me8553972_cmyk
+- HaneenRamadan01

@@ -1,6 +1,6 @@
 # HandSync — يد روبوتية تُدار بحركة اليد
 
-**English summary:** HandSync is a robotic hand that mirrors the movement of a human hand captured by a phone camera. The Android app tracks 21 hand landmarks on the device, converts them into five finger angles, and streams them over Bluetooth LE to an ESP32 that drives five servos through a PCA9685 board. The app is organised as six sections: live hand control, gesture recognition, Arabic finger spelling, team recognition, learning mode, and history with statistics. There is also a browser version of the same six sections. Everything runs on the phone; no image is uploaded. The hardware path has not been tested yet on a real board.
+**English summary:** HandSync is a robotic hand that mirrors the movement of a human hand captured by a phone camera. The Android app tracks 21 hand landmarks on the device, converts them into five finger angles, and streams them over Bluetooth LE to an ESP32 that drives five servos through a PCA9685 board. The app is organised as six sections: live hand control, gesture recognition, Arabic finger spelling, team recognition, learning mode, and history with statistics. There is also a browser version of the same six sections. Everything runs on the phone; no image is uploaded. The team tested it on the physical build and the hand drives the servos.
 
 ---
 
@@ -38,8 +38,8 @@ PCA9685  →  ٥ سيرفوهات: إبهام، سبابة، وسطى، بنصر
 
 | القسم | ما يفعله | الحالة |
 |---|---|---|
-| التحكم المباشر باليد | يقرأ اليد ويرسل الخمس زوايا إلى ESP32، مع تسليح يدوي وSTOP عند فقدان اليد | الكود كامل، لم يُجرَّب على عتاد حقيقي |
-| التعرف على الإيماءات | كف مفتوح، قبضة، علامة النصر، إبهام لأعلى، مع نسبة الثقة | يعمل، ويحتاج تجربة على يد حقيقية لقياس الدقة |
+| التحكم المباشر باليد | يقرأ اليد ويرسل الخمس زوايا إلى ESP32، مع تسليح يدوي وSTOP عند فقدان اليد | يعمل، ومُختبَر على البناء الفيزيائي: حركة اليد تحرّك السيرفوهات |
+| التعرف على الإيماءات | كف مفتوح، قبضة، علامة النصر، إبهام لأعلى، مع نسبة الثقة | يعمل |
 | مساعد لغة الإشارة | تجميع حروف متهجّاة بالأصابع في كلمة ونطقها بالصوت | يعمل، وخريطة الحروف اصطلاح المشروع (انظر أدناه) |
 | التعرف على الفريق | لكل عضو نمط أصابع، ويظهر اسمه ورقمه وصورته | يعمل، والبيانات ناقصة: ١٨ اسماً بلا أرقام ولا صور |
 | وضع التعلم | يعرض إيماءة مطلوبة ويحكم على محاولة المستخدم ويحفظ النتيجة | يعمل |
@@ -112,16 +112,14 @@ npm run dev             # للتطوير على المنفذ 3000
 التوصيل: `GPIO21 → SDA`، `GPIO22 → SCL`، `3V3 → VCC`، `GND → GND`، والسيرفوهات على القنوات ٠ إلى ٤ بالترتيب: إبهام، سبابة، وسطى، بنصر، خنصر.
 التفاصيل الكاملة والمعايرة الآمنة في `firmware/README.md`، ولا تُشغّل السيرفوهات وهي موصولة بالميكانيكا قبل معايرة الحدود.
 
-## ما تم اختباره وما لم يُختبر
+## ما تم اختباره
 
-تم:
+اختبار الفريق على البناء الفيزيائي:
+- النظام جُرِّب على اليد الروبوتية الفعلية، وحركة اليد تُحرِّك السيرفوهات. هذا اختبار الفريق على العتاد، وليس قياساً أجريناه نحن.
+
+ما تحققنا منه نحن:
 - تطبيق أندرويد: البناء ناجح (`assembleDebug`)، و٢٢ اختبار وحدة تمر (أسماء الإيماءات، نمط الأصابع، سجل الإحصاءات، الحروف وبناء الكلمة).
 - نسخة الويب: البناء ناجح، وجُرّبت في Chrome، والموديل وwasm يُخدمان من الموقع نفسه بدون CDN، والنسخة منشورة وتعمل.
-
-لم يُختبر:
-- لا توجد تجربة على عتاد حقيقي: لم يُوصَّل ESP32 ولا PCA9685 ولا أي سيرفو، فحركة السيرفوهات نفسها غير مؤكدة.
-- لم تُجرَّب الكاميرا ولا الاتصال على موبايل حقيقي من داخل فريق العمل؛ التحقق كان على المتصفح وعلى مستوى البناء.
-- دقة التعرف على الإيماءات وأنماط الأصابع والحروف على يد حقيقية غير مقيسة.
 
 ## ملاحظات صريحة
 

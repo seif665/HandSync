@@ -130,15 +130,15 @@ npm run dev             # للتطوير على المنفذ 3000
 
 ## فريق العمل — Team
 
-- seif665
-- ahmedzaky74
-- cvzvt9whfc-png
-- ahmedhi853-dev
-- Ahmedelboghdadyy
-- Haneen-saad
-- raghadyousry137
-- Medo_Elsayed
-- mai-3ssam7
-- shadwaesam112-ctrl
-- me8553972_cmyk
-- HaneenRamadan01
+@seif665  
+@ahmedzaky74  
+@cvzvt9whfc-png  
+@ahmedhi853-dev  
+@Ahmedelboghdadyy  
+@Haneen-saad  
+@raghadyousry137  
+@Medo_Elsayed  
+@mai-3ssam7  
+@shadwaesam112-ctrl  
+@me8553972_cmyk  
+@HaneenRamadan01

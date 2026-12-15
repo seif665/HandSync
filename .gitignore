@@ -1,0 +1,21 @@
+# Node / web
+node_modules/
+dist/
+*.tsbuildinfo
+pnpm-debug.log*
+npm-debug.log*
+
+# Android / Gradle
+android-native/build/
+android-native/app/build/
+android-native/.gradle/
+android-native/local.properties
+*.apk
+*.aab
+*.iml
+.idea/
+.gradle/
+
+# OS
+.DS_Store
+Thumbs.db

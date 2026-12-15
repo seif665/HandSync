@@ -1,91 +1,131 @@
-# HandSync
+# HandSync — يد روبوتية تُدار بحركة اليد
 
-### AI-Powered Vision-Controlled Robotic Hand
-
-**HandSync** is an AI-powered robotic hand project designed to replicate human hand movements using Computer Vision and Artificial Intelligence.
-
-The system uses a laptop camera to detect and track human hand movements in real time. These movements are processed using Python, OpenCV, and MediaPipe, then transmitted to an Arduino microcontroller to control the robotic hand's servo motors.
-
-The robotic hand is designed with a 3D-printed mechanical structure and five independently controlled fingers, allowing it to imitate human hand gestures and movements.
+**English summary:** HandSync is a robotic hand that mirrors the movement of a human hand captured by a phone camera. The Android app tracks 21 hand landmarks on the device, converts them into five finger angles, and streams them over Bluetooth LE to an ESP32 that drives five servos through a PCA9685 board. The app is organised as six sections: live hand control, gesture recognition, Arabic finger spelling, team recognition, learning mode, and history with statistics. There is also a browser version of the same six sections. Everything runs on the phone; no image is uploaded. The hardware path has not been tested yet on a real board.
 
 ---
 
-## 🎯 Project Objectives
+## نظرة عامة
 
-- Develop a robotic hand that imitates human hand movements.
-- Use Artificial Intelligence and Computer Vision for real-time hand tracking.
-- Control each finger independently.
-- Build a practical and affordable robotic hand prototype.
-- Explore the integration of software, electronics, and mechanical engineering.
+المشروع: يد روبوتية تحاكي حركة يد المستخدم من كاميرا الموبايل، بدون لابتوب أثناء التشغيل.
+كل المعالجة تحدث على الموبايل نفسه، ولا تُرفع أي صورة ولا أي بيانات.
 
-## ⚙️ How It Works
+- نسخة الويب المنشورة: <https://seif665.github.io/HandSync/>
+- النسخة الأصلية قبل إعادة البناء: <https://github.com/seif665/HandSync-original>
 
-1. **Hand Detection:** The laptop camera captures the user's hand.
-2. **Computer Vision:** MediaPipe and OpenCV detect and track hand landmarks.
-3. **Motion Processing:** Python processes the detected hand movements.
-4. **Communication:** Commands are transmitted through USB Serial.
-5. **Motor Control:** Arduino controls the servo motors through the PCA9685 driver.
-6. **Movement:** The robotic hand replicates the detected finger movements.
+## المعمارية
 
-## 🛠️ Technologies & Components
+```
+كاميرا الموبايل (CameraX)
+        │  إطارات الفيديو
+        ▼
+MediaPipe على الجهاز
+(Hand Landmarker / Gesture Recognizer)
+        │  ٢١ نقطة لليد  →  زاوية انثناء لكل إصبع (٠–١٨٠)
+        ▼
+طبقة التحكم في التطبيق
+(تسليح يدوي + إرسال بمعدل ٢٠ مرة/ثانية + أمر STOP عند فقدان اليد)
+        │  Bluetooth LE: خدمة FFE0 / خاصية FFE1
+        ▼
+ESP32  (firmware/handsync_esp32.ino)
+        │  I2C
+        ▼
+PCA9685  →  ٥ سيرفوهات: إبهام، سبابة، وسطى، بنصر، خنصر
+```
 
-### Software
-- Python
-- OpenCV
-- MediaPipe
-- Arduino IDE
-- Serial Communication
+النسخة الأصلية كانت تعتمد على اللابتوب والكاميرا الخارجية؛ النسخة الحالية تعمل على الموبايل وحده.
 
-### Hardware
-- Arduino Uno R3
-- PCA9685 Servo Driver
-- MG995 / SG90 Servo Motors
-- 3D-Printed Robotic Hand
-- Laptop Camera
-- External Power Supply
+## الأقسام الستة
 
-## ✨ Key Features
+| القسم | ما يفعله | الحالة |
+|---|---|---|
+| التحكم المباشر باليد | يقرأ اليد ويرسل الخمس زوايا إلى ESP32، مع تسليح يدوي وSTOP عند فقدان اليد | الكود كامل، لم يُجرَّب على عتاد حقيقي |
+| التعرف على الإيماءات | كف مفتوح، قبضة، علامة النصر، إبهام لأعلى، مع نسبة الثقة | يعمل، ويحتاج تجربة على يد حقيقية لقياس الدقة |
+| مساعد لغة الإشارة | تجميع حروف متهجّاة بالأصابع في كلمة ونطقها بالصوت | يعمل، وخريطة الحروف اصطلاح المشروع (انظر أدناه) |
+| التعرف على الفريق | لكل عضو نمط أصابع، ويظهر اسمه ورقمه وصورته | يعمل، والبيانات ناقصة: ١٨ اسماً بلا أرقام ولا صور |
+| وضع التعلم | يعرض إيماءة مطلوبة ويحكم على محاولة المستخدم ويحفظ النتيجة | يعمل |
+| السجل والإحصائيات | كل إيماءة مُعرَّفة تُحفظ على الموبايل مع العدّادات | يعمل |
 
-- Real-time human hand tracking.
-- Independent finger control.
-- Gesture recognition.
-- Robotic hand movement imitation.
-- Computer Vision-based control.
-- 3D-printed mechanical design.
+## بنية المجلدات
 
-## 👥 Project Team
+```
+.
+├── android-native/          تطبيق أندرويد (Kotlin)
+│   ├── app/src/main/java/com/handsync/nativeapp/
+│   │   ├── MainMenuActivity.kt      الشاشة الرئيسية بالأقسام الستة
+│   │   ├── MainActivity.kt          التحكم المباشر باليد + BLE
+│   │   ├── GestureActivity.kt       التعرف على الإيماءات
+│   │   ├── SignActivity.kt          مساعد لغة الإشارة
+│   │   ├── TeamActivity.kt          التعرف على الفريق
+│   │   ├── LearningActivity.kt      وضع التعلم
+│   │   ├── HistoryActivity.kt       السجل والإحصائيات
+│   │   ├── Esp32BleClient.kt        اتصال ESP32
+│   │   ├── HandAngles.kt            حساب انثناء الأصابع
+│   │   ├── FingerPattern.kt         نمط الأصابع وتثبيته
+│   │   ├── TeamRoster.kt            قراءة قائمة الفريق
+│   │   ├── SignAlphabet.kt          الحروف وبناء الكلمة
+│   │   ├── HistoryStore.kt          حفظ السجل
+│   │   └── GestureLabels.kt         أسماء الإيماءات
+│   ├── app/src/main/assets/         الموديلات + team.json + signs.json
+│   └── app/src/test/                اختبارات الوحدة
+├── src/                     نسخة الويب (React + Vite)
+├── public/mediapipe/        ملفات wasm والموديلات، محلية للنسخة الاحتياطية
+├── firmware/                برنامج ESP32 + دليل التوصيل بالعربية
+├── docs/                    نسخة الويب المبنية والمنشورة على GitHub Pages
+├── prepare-assets.sh        ينسخ ملفات MediaPipe إلى public/
+└── CHANGES-android.md, CHANGES-web.md   سجل التغييرات
+```
 
-The following members are contributors to the HandSync project:
+## بناء تطبيق أندرويد
 
-| No. | Team Member |
-|---:|---|
-| 1 | [Seif El-Din Mohamed](https://github.com/seif665) |
-| 2 | [Shadwa Esam](https://github.com/shadwaesam112-ctrl) |
-| 3 | [Ahmed Zaky](https://github.com/ahmedzaky74) |
-| 4 | [Team Member 4](https://github.com/cvzvt9whfc-png) |
-| 5 | [Ahmed](https://github.com/ahmedhi853-dev) |
-| 6 | [Ahmed El Boghdady](https://github.com/Ahmedelboghdadyy) |
-| 7 | [Haneen Saad](https://github.com/Haneen-saad) |
-| 8 | [Raghad Yousry](https://github.com/raghadyousry137) |
-| 9 | [Medo Elsayed](https://github.com/Medo_Elsayed) |
-| 10 | [Mai Essam](https://github.com/mai-3ssam7) |
-| 11 | [Team Member 11](https://github.com/me8553972_cmyk) |
-| 12 | [Haneen Ramadan](https://github.com/HaneenRamadan01) |
-| 13 | [Sameh Salama](https://github.com/samehsalama-ai) |
-| 14 | [Omar](https://github.com/i-omarl) |
-| 15 | [Eng. Ahmed Sabry](https://github.com/engahmedsabry327-lgtm) |
-| 16 | [Mazen Shokry](https://github.com/mazenshokry877-alt) |
-| 17 | [Elshazily](https://github.com/elshazily) |
-| 18 | [Abdelrahman Ali](https://github.com/AbdelrahmanAli-Igtm) |
-| 19 | [Adam](https://github.com/adam20070707wael-a11y) |
-| 20 | [Mohamed Waeel](https://github.com/mohamedwaeel1010-cell) |
+المتطلبات: Android Studio (أو سطر أوامر) + Android SDK 35 + JDK 17.
 
-## 🚀 Project Vision
+```bash
+cd android-native
+echo "sdk.dir=/path/to/Android/Sdk" > local.properties
+./gradlew assembleDebug          # الملف الناتج: app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest      # اختبارات الوحدة
+```
 
-Our vision is to demonstrate how Artificial Intelligence, Computer Vision, Robotics, and Embedded Systems can work together to create an interactive robotic hand capable of imitating human movements.
+النسخة الحالية مبنية لمعالج arm64 فقط لتقليل حجم الملف. لإصدار يشتغل على أجهزة أقدم، احذف سطر `abiFilters` من `app/build.gradle.kts`.
 
-**HandSync – Connecting Human Movement with Robotics.**
+## تشغيل نسخة الويب
 
----
+```bash
+npm install
+./prepare-assets.sh     # ينسخ wasm وينزّل الموديلين إلى public/mediapipe
+npm run build           # الناتج في dist/
+npm run dev             # للتطوير على المنفذ 3000
+```
 
-*Developed as an academic team project.*
+نسخة الويب تحتاج كاميرا و HTTPS (أو localhost). متصفح Chrome على أندرويد يدعم أيضاً Web Bluetooth، وهو ما يحتاجه قسم التحكم باليد من المتصفح.
+
+## العتاد والتوصيل
+
+| القطعة | العدد |
+|---|---|
+| ESP32 DevKit | ١ |
+| PCA9685 (١٦ قناة، I2C) | ١ |
+| سيرفو MG996R أو MG995 | ٥ |
+| مزوّد ٥–٦ فولت بتيار كافٍ للسيرفوهات (مثلاً LM2596 من ١٢ فولت) | ١ |
+| أرضي مشترك بين المزوّد وPCA9685 وESP32 | — |
+
+التوصيل: `GPIO21 → SDA`، `GPIO22 → SCL`، `3V3 → VCC`، `GND → GND`، والسيرفوهات على القنوات ٠ إلى ٤ بالترتيب: إبهام، سبابة، وسطى، بنصر، خنصر.
+التفاصيل الكاملة والمعايرة الآمنة في `firmware/README.md`، ولا تُشغّل السيرفوهات وهي موصولة بالميكانيكا قبل معايرة الحدود.
+
+## ما تم اختباره وما لم يُختبر
+
+تم:
+- تطبيق أندرويد: البناء ناجح (`assembleDebug`)، و٢٢ اختبار وحدة تمر (أسماء الإيماءات، نمط الأصابع، سجل الإحصاءات، الحروف وبناء الكلمة).
+- نسخة الويب: البناء ناجح، وجُرّبت في Chrome، والموديل وwasm يُخدمان من الموقع نفسه بدون CDN، والنسخة منشورة وتعمل.
+
+لم يُختبر:
+- لا توجد تجربة على عتاد حقيقي: لم يُوصَّل ESP32 ولا PCA9685 ولا أي سيرفو، فحركة السيرفوهات نفسها غير مؤكدة.
+- لم تُجرَّب الكاميرا ولا الاتصال على موبايل حقيقي من داخل فريق العمل؛ التحقق كان على المتصفح وعلى مستوى البناء.
+- دقة التعرف على الإيماءات وأنماط الأصابع والحروف على يد حقيقية غير مقيسة.
+
+## ملاحظات صريحة
+
+- خريطة الحروف العربية في `android-native/app/src/main/assets/signs.json` هي اصطلاح هذا المشروع: لكل حرف نمط أصابع واحد. وهي ليست جدول لغة الإشارة العربية الرسمي، ويجب استبدالها بالجدول الرسمي إن توفّر.
+- نطق الكلمة يعتمد على وجود صوت عربي مثبّت على الموبايل؛ وبدونه تظهر الكلمة على الشاشة ويُنبّه التطبيق.
+- قائمة الفريق في `team.json` فيها ١٨ اسماً حقيقياً بلا أرقام ولا صور، وأربعة أماكن مؤقتة.
+- الموديلات المستخدمة من MediaPipe برخصة Apache-2.0، ومصادرها مذكورة في `android-native/README.md`.

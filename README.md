@@ -1,6 +1,6 @@
 # HandSync — a robotic hand driven by hand movement
 
-**Summary:** HandSync is a robotic hand that mirrors the movement of a human hand captured by a phone camera. The Android app tracks 21 hand landmarks on the device, converts them into five finger angles, and streams them over Bluetooth LE to an ESP32 that drives five servos through a PCA9685 board. The app is organised as six sections: live hand control, gesture recognition, Arabic finger spelling, team recognition, learning mode, and history with statistics. There is also a browser version of the same six sections. Everything runs on the phone; no image is uploaded. The team tested it on the physical build and the hand drives the servos.
+**Summary:** HandSync is a robotic hand that mirrors the movement of a human hand captured by a phone camera. The Android app tracks 21 hand landmarks on the device, converts them into five finger angles, and streams them over Bluetooth LE to an ESP32 that drives five servos through a PCA9685 board. The app is organised as six sections: live hand control, gesture recognition, Arabic finger spelling, team recognition, learning mode, and history with statistics. There is also a browser version of the same six sections. Everything runs on the phone; no image is uploaded. The team tested the live hand control on the physical build: a user makes a hand movement in front of the camera, and the robotic hand mirrors it.
 
 ---
 
@@ -37,12 +37,12 @@ The original version relied on a laptop and an external camera; the current one 
 
 | Section | What it does | Status |
 |---|---|---|
-| Live hand control | Reads the hand and sends the five angles to the ESP32, with manual arming and STOP on hand loss | Works, and tested on the physical build: hand movement drives the servos |
-| Gesture recognition | Open palm, fist, victory, thumbs up, with a confidence score | Works |
-| Sign language assistant | Collects finger-spelled letters into a word and speaks it | Works; the letter mapping is this project's own convention (see below) |
-| Team recognition | Each member has a finger pattern; their name, number and photo appear | Works; the data is incomplete: 18 names with no numbers or photos |
-| Learning mode | Shows a target gesture, judges the user's attempt, keeps the score | Works |
-| History and statistics | Every recognised gesture is saved on the phone with counts | Works |
+| Live hand control | Reads the hand and sends the five angles to the ESP32, with manual arming and STOP on hand loss | Working and tested on the physical build: the user makes a hand movement in front of the camera, and the robotic hand mirrors it |
+| Gesture recognition | Open palm, fist, victory, thumbs up, with a confidence score | Present in the app; not verified |
+| Sign language assistant | Collects finger-spelled letters into a word and speaks it | Present in the app; not verified |
+| Team recognition | Each member has a finger pattern; their name, number and photo appear | Present in the app; not verified |
+| Learning mode | Shows a target gesture, judges the user's attempt, keeps the score | Present in the app; not verified |
+| History and statistics | Every recognised gesture is saved on the phone with counts | Present in the app; not verified |
 
 ## Folder structure
 
@@ -114,11 +114,11 @@ Full details and safe calibration are in `firmware/README.md`. Do not run the se
 ## What has been tested
 
 The team's test on the physical build:
-- The system was tried on the actual robotic hand, and hand movement drives the servos. This is the team's test on the hardware, not a measurement we made.
+- The team tested the live hand-control section on the physical build. When the user moves a hand in front of the camera, the robotic hand mirrors it. This is the team's hardware test, not a measurement we made.
 
 What we verified ourselves:
 - Android app: the build succeeds (`assembleDebug`), and 22 unit tests pass (gesture labels, finger patterns, the history log, letters and word building).
-- Web version: the build succeeds, it was tried in Chrome, the model and wasm are served from the site itself with no CDN, and the published version works.
+- Web version: the build succeeds, it was tried in Chrome, the model and wasm are served from the site itself with no CDN, and the README links to the published version.
 
 ## Honest notes
 

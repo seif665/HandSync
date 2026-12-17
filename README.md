@@ -1,143 +1,221 @@
-# HandSync — a robotic hand driven by hand movement
+<div align="center">
 
-**Summary:** HandSync is a robotic hand that mirrors the movement of a human hand captured by a phone camera. The Android app tracks 21 hand landmarks on the device, converts them into five finger angles, and streams them over Bluetooth LE to an ESP32 that drives five servos through a PCA9685 board. The app is organised as six sections: live hand control, gesture recognition, Arabic finger spelling, team recognition, learning mode, and history with statistics. There is also a browser version of the same six sections. Everything runs on the phone; no image is uploaded. The team tested the live hand control on the physical build: a user makes a hand movement in front of the camera, and the robotic hand mirrors it.
+# 🦾 HandSync
+
+**A standalone robotic hand driven in real time by human hand movement — powered entirely on-device.**
+
+[![Live Web Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2ea44f?style=for-the-badge&logo=githubpages&logoColor=white)](https://seif665.github.io/HandSync/)
+[![Android](https://img.shields.io/badge/Android-Kotlin_%7C_SDK_35-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#building-the-android-app)
+[![Web](https://img.shields.io/badge/Web-React_%2B_Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](#running-the-web-app)
+[![Hardware](https://img.shields.io/badge/Hardware-ESP32_%2B_PCA9685-E7352C?style=for-the-badge&logo=espressif&logoColor=white)](#hardware--wiring)
+[![AI](https://img.shields.io/badge/Vision-MediaPipe_On--Device-0097A7?style=for-the-badge&logo=google&logoColor=white)](#system-architecture)
+
+[Overview](#overview) • [Architecture](#system-architecture) • [App Modules](#application-modules) • [Setup](#getting-started) • [Hardware](#hardware--wiring) • [Testing](#testing--verification) • [Team](#team)
+
+</div>
 
 ---
 
 ## Overview
 
-The project is a robotic hand that mimics the user's hand from a phone camera, with no laptop involved while it runs. All processing happens on the phone itself, and no image or data is uploaded anywhere.
+**HandSync** is a robotic hand system that mirrors a user's hand movements captured directly through a smartphone camera — **with no laptop required at runtime**.
 
-- Published web version: <https://seif665.github.io/HandSync/>
-- The original version, before the rebuild: <https://github.com/seif665/HandSync-original>
+The Android application tracks **21 hand landmarks** locally on the device using MediaPipe, converts them into **five finger bend angles (0–180°)**, and streams them over **Bluetooth Low Energy (BLE)** to an **ESP32**, which drives five servo motors through a **PCA9685** PWM driver board.
 
-## Architecture
+- **100% On-Device & Private:** All computer vision processing runs locally on the phone; no images or data are uploaded anywhere.
+- **Cross-Platform:** Available as a native Kotlin Android app and a self-hosted browser version with the same six modules.
+- **Hardware-Validated Core:** Live hand control has been tested on the physical build — moving a hand in front of the camera causes the robotic hand to mirror it in real time.
 
+> [!NOTE]
+> **Links & History**
+> - **Published Web Version:** [seif665.github.io/HandSync](https://seif665.github.io/HandSync/)
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A["📱 Phone Camera<br/>(CameraX)"] -->|Video Frames| B["🧠 MediaPipe On-Device<br/>(Hand Landmarker / Gesture Recognizer)"]
+    B -->|"21 Landmarks → 5 Finger Bend Angles (0–180°)"| C["⚙️ App Control Layer<br/>(Manual Arming • 20 Hz Streaming • Auto-STOP on Hand Loss)"]
+    C -->|"Bluetooth LE<br/>Service: FFE0 / Char: FFE1"| D["🔌 ESP32<br/>(firmware/handsync_esp32.ino)"]
+    D -->|I2C Bus| E["🎛️ PCA9685<br/>(16-Channel PWM Driver)"]
+    E -->|Channels 0–4| F["🦾 5 Servos<br/>Thumb • Index • Middle • Ring • Pinky"]
 ```
-Phone camera (CameraX)
-        │  video frames
-        ▼
-MediaPipe on the device
-(Hand Landmarker / Gesture Recognizer)
-        │  21 hand landmarks  →  a bend angle per finger (0–180)
-        ▼
-Control layer in the app
-(manual arming + sending at 20 Hz + STOP when the hand is lost)
-        │  Bluetooth LE: service FFE0 / characteristic FFE1
-        ▼
-ESP32  (firmware/handsync_esp32.ino)
-        │  I2C
-        ▼
-PCA9685  →  5 servos: thumb, index, middle, ring, pinky
-```
 
-The original version relied on a laptop and an external camera; the current one runs on the phone alone.
+---
 
-## The six sections
+## Application Modules
 
-| Section | What it does | Status |
-|---|---|---|
-| Live hand control | Reads the hand and sends the five angles to the ESP32, with manual arming and STOP on hand loss | Working and tested on the physical build: the user makes a hand movement in front of the camera, and the robotic hand mirrors it |
-| Gesture recognition | Open palm, fist, victory, thumbs up, with a confidence score | Present in the app; not verified |
-| Sign language assistant | Collects finger-spelled letters into a word and speaks it | Present in the app; not verified |
-| Team recognition | Each member has a finger pattern; their name, number and photo appear | Present in the app; not verified |
-| Learning mode | Shows a target gesture, judges the user's attempt, keeps the score | Present in the app; not verified |
-| History and statistics | Every recognised gesture is saved on the phone with counts | Present in the app; not verified |
+Both the native Android app and the web version are organized into six functional sections:
 
-## Folder structure
+| Module | Description | Status |
+| :--- | :--- | :--- |
+| **Live Hand Control** | Tracks hand landmarks and streams 5 finger angles to the ESP32 at 20 Hz, with manual arming and automatic `STOP` when hand tracking is lost. | ✅ **Tested on physical build** *(robotic hand mirrors user movement)* |
+| **Gesture Recognition** | Detects open palm, fist, victory, and thumbs-up gestures with live confidence scores. | 🟡 Present in app; not verified |
+| **Sign Language Assistant** | Assembles finger-spelled Arabic letters into words and speaks them aloud. | 🟡 Present in app; not verified |
+| **Team Recognition** | Maps unique finger patterns to team members and displays their name, number, and photo. | 🟡 Present in app; not verified |
+| **Learning Mode** | Displays a target gesture, evaluates the user's attempt, and tracks the score. | 🟡 Present in app; not verified |
+| **History & Statistics** | Logs every recognized gesture locally on the phone with usage counts. | 🟡 Present in app; not verified |
 
-```
+---
+
+## Repository Structure
+
+```text
 .
-├── android-native/          Android app (Kotlin)
+├── android-native/                      # Native Android application (Kotlin)
 │   ├── app/src/main/java/com/handsync/nativeapp/
-│   │   ├── MainMenuActivity.kt      home screen with the six sections
-│   │   ├── MainActivity.kt          live hand control + BLE
-│   │   ├── GestureActivity.kt       gesture recognition
-│   │   ├── SignActivity.kt          sign language assistant
-│   │   ├── TeamActivity.kt          team recognition
-│   │   ├── LearningActivity.kt      learning mode
-│   │   ├── HistoryActivity.kt       history and statistics
-│   │   ├── Esp32BleClient.kt        ESP32 connection
-│   │   ├── HandAngles.kt            finger bend calculation
-│   │   ├── FingerPattern.kt         finger patterns and stabilisation
-│   │   ├── TeamRoster.kt            reads the team list
-│   │   ├── SignAlphabet.kt          letters and word building
-│   │   ├── HistoryStore.kt          saves the log
-│   │   └── GestureLabels.kt         gesture display names
-│   ├── app/src/main/assets/         models + team.json + signs.json
-│   └── app/src/test/                unit tests
-├── src/                     web version (React + Vite)
-├── public/mediapipe/        wasm and model files, local to the site
-├── firmware/                ESP32 sketch + wiring guide
-├── docs/                    the built web app, published on GitHub Pages
-├── prepare-assets.sh        copies the MediaPipe files into public/
-└── CHANGES-android.md, CHANGES-web.md   change logs
+│   │   ├── MainMenuActivity.kt          # Home screen with the six modules
+│   │   ├── MainActivity.kt              # Live hand control + BLE streaming
+│   │   ├── GestureActivity.kt           # Gesture recognition
+│   │   ├── SignActivity.kt              # Sign language assistant
+│   │   ├── TeamActivity.kt              # Team recognition
+│   │   ├── LearningActivity.kt          # Learning mode
+│   │   ├── HistoryActivity.kt           # History and statistics
+│   │   ├── Esp32BleClient.kt            # ESP32 BLE communication client
+│   │   ├── HandAngles.kt                # Finger bend angle calculation
+│   │   ├── FingerPattern.kt             # Finger patterns and stabilization
+│   │   ├── TeamRoster.kt                # Team list loader
+│   │   ├── SignAlphabet.kt              # Letter mapping and word building
+│   │   ├── HistoryStore.kt              # Local gesture log persistence
+│   │   └── GestureLabels.kt             # Gesture display names
+│   ├── app/src/main/assets/             # MediaPipe models, team.json, signs.json
+│   └── app/src/test/                    # Unit tests
+├── src/                                 # Web application (React + Vite)
+├── public/mediapipe/                    # Self-hosted MediaPipe WASM and model files
+├── firmware/                            # ESP32 firmware sketch & wiring guide
+├── docs/                                # Production web build (GitHub Pages)
+├── prepare-assets.sh                    # Copies WASM & downloads models into public/
+├── CHANGES-android.md                   # Android changelog
+└── CHANGES-web.md                       # Web changelog
 ```
 
-## Building the Android app
+---
 
-Requirements: Android Studio (or the command line) + Android SDK 35 + JDK 17.
+## Getting Started
+
+### Building the Android App
+
+**Requirements:** Android Studio (or Gradle CLI), **Android SDK 35**, and **JDK 17**.
 
 ```bash
 cd android-native
 echo "sdk.dir=/path/to/Android/Sdk" > local.properties
-./gradlew assembleDebug          # output: app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # unit tests
+
+# Build debug APK -> app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug
+
+# Run unit tests
+./gradlew testDebugUnitTest
 ```
 
-The current build targets the arm64 architecture only, to keep the file small. For a build that also runs on older devices, remove the `abiFilters` line from `app/build.gradle.kts`.
+> [!TIP]
+> The current build targets **`arm64`** only to keep the APK size compact. To support older 32-bit devices, remove the `abiFilters` line in `android-native/app/build.gradle.kts`.
 
-## Running the web app
+### Running the Web App
 
 ```bash
 npm install
-./prepare-assets.sh     # copies the wasm and downloads the two models into public/mediapipe
-npm run build           # output in dist/
-npm run dev             # development on port 3000
+./prepare-assets.sh     # Copies WASM and downloads the two models into public/mediapipe
+npm run build           # Production output in dist/
+npm run dev             # Local development server on port 3000
 ```
 
-The web version needs a camera and HTTPS (or localhost). Chrome on Android also supports Web Bluetooth, which is what the browser version of the hand control section needs.
+> [!NOTE]
+> The browser version requires camera access over **HTTPS** (or `localhost`). To use the **Live Hand Control** module from a browser, use **Chrome on Android** (or another browser with Web Bluetooth support).
 
-## Hardware and wiring
+---
 
-| Part | Quantity |
-|---|---|
-| ESP32 DevKit | 1 |
-| PCA9685 (16 channel, I2C) | 1 |
-| MG996R or MG995 servo | 5 |
-| 5–6 V supply with enough current for the servos (for example an LM2596 fed from 12 V) | 1 |
-| Common ground between the supply, the PCA9685 and the ESP32 | — |
+## Hardware & Wiring
 
-Wiring: `GPIO21 → SDA`, `GPIO22 → SCL`, `3V3 → VCC`, `GND → GND`, and the servos on channels 0 to 4 in this order: thumb, index, middle, ring, pinky.
-Full details and safe calibration are in `firmware/README.md`. Do not run the servos while they are attached to the mechanism before the limits are calibrated.
+### Bill of Materials (BOM)
 
-## What has been tested
+| Component | Quantity | Notes |
+| :--- | :---: | :--- |
+| **ESP32 DevKit** | 1 | Runs `firmware/handsync_esp32.ino` |
+| **PCA9685 (16-Channel, I2C)** | 1 | Drives the 5 servo channels |
+| **MG996R or MG995 Servo** | 5 | One per finger |
+| **5–6 V Power Supply** | 1 | High-current supply for servos (e.g., LM2596 buck converter fed from 12 V) |
+| **Common Ground** | — | Shared `GND` connecting the power supply, PCA9685, and ESP32 |
 
-The team's test on the physical build:
-- The team tested the live hand-control section on the physical build. When the user moves a hand in front of the camera, the robotic hand mirrors it. This is the team's hardware test, not a measurement we made.
+### Pinout & Channel Mapping
 
-What we verified ourselves:
-- Android app: the build succeeds (`assembleDebug`), and 22 unit tests pass (gesture labels, finger patterns, the history log, letters and word building).
-- Web version: the build succeeds, it was tried in Chrome, the model and wasm are served from the site itself with no CDN, and the README links to the published version.
+<table>
+<tr>
+<th align="left">ESP32 ↔ PCA9685 (I2C)</th>
+<th align="left">PCA9685 Servo Channels</th>
+</tr>
+<tr>
+<td>
 
-## Honest notes
+| ESP32 Pin | PCA9685 Pin |
+| :--- | :--- |
+| `GPIO21` | `SDA` |
+| `GPIO22` | `SCL` |
+| `3V3` | `VCC` |
+| `GND` | `GND` |
 
-- The Arabic letter mapping in `android-native/app/src/main/assets/signs.json` is this project's own convention: one finger pattern per letter. It is not the official Arabic sign language chart, and it should be replaced with the official chart if one is available.
-- Speaking the word depends on an Arabic voice being installed on the phone; without one the word still appears on screen and the app says so.
-- The team list in `team.json` holds 18 real names with no numbers and no photos, plus four placeholder slots.
-- The models used are from MediaPipe under the Apache-2.0 licence; their sources are listed in `android-native/README.md`.
+</td>
+<td>
+
+| Channel | Finger |
+| :---: | :--- |
+| `0` | Thumb |
+| `1` | Index |
+| `2` | Middle |
+| `3` | Ring |
+| `4` | Pinky |
+
+</td>
+</tr>
+</table>
+
+> [!CAUTION]
+> **Do not power or run the servos while attached to the hand mechanism before calibrating their angle limits.** Refer to [`firmware/README.md`](firmware/README.md) for full wiring instructions and safe calibration steps.
+
+---
+
+## Testing & Verification
+
+### Physical Hardware Test (Team)
+- The team verified the **Live Hand Control** module on the physical robotic hand build: hand movements performed in front of the phone camera are mirrored in real time by the robotic hand. *(Reported from the team's hardware test rather than an automated benchmark.)*
+
+### Software Verification
+- **Android App:** `assembleDebug` builds cleanly, and **22 unit tests pass** covering gesture labels, finger patterns, local history logging, letter mapping, and word building.
+- **Web App:** Production build succeeds, verified in Chrome with all MediaPipe WASM binaries and models served locally (no external CDN dependency), and deployed live to GitHub Pages.
+
+---
+
+## Known Limitations & Honest Notes
+
+- **Custom Arabic Sign Mapping:** The Arabic letter mapping in `android-native/app/src/main/assets/signs.json` uses a project-specific convention (one finger pattern per letter) rather than an official Arabic Sign Language chart. Replace it with an official chart if available.
+- **Arabic Text-to-Speech Dependency:** Speaking assembled words requires an Arabic voice pack installed on the Android device. If unavailable, the app still displays the word on screen and notifies the user.
+- **Team Roster Data:** `team.json` currently contains 18 real member names (without phone numbers or photos) alongside 4 placeholder slots.
+- **Model Licensing:** The bundled MediaPipe models are distributed under the **Apache-2.0 License**. Full model attributions and sources are listed in [`android-native/README.md`](android-native/README.md).
+
+---
 
 ## Team
 
-@seif665  
-@ahmedzaky74  
-@cvzvt9whfc-png  
-@ahmedhi853-dev  
-@Ahmedelboghdadyy  
-@Haneen-saad  
-@raghadyousry137  
-@Medo_Elsayed  
-@mai-3ssam7  
-@shadwaesam112-ctrl  
-@me8553972_cmyk  
-@HaneenRamadan01  
+| # | GitHub Username | Profile Link |
+| :---: | :--- | :--- |
+| 1 | `@seif665` | [github.com/seif665](https://github.com/seif665) |
+| 2 | `@ahmedzaky74` | [github.com/ahmedzaky74](https://github.com/ahmedzaky74) |
+| 3 | `@cvzvt9whfc-png` | [github.com/cvzvt9whfc-png](https://github.com/cvzvt9whfc-png) |
+| 4 | `@ahmedhi853-dev` | [github.com/ahmedhi853-dev](https://github.com/ahmedhi853-dev) |
+| 5 | `@Ahmedelboghdadyy` | [github.com/Ahmedelboghdadyy](https://github.com/Ahmedelboghdadyy) |
+| 6 | `@Haneen-saad` | [github.com/Haneen-saad](https://github.com/Haneen-saad) |
+| 7 | `@raghadyousry137` | [github.com/raghadyousry137](https://github.com/raghadyousry137) |
+| 8 | `@mai-3ssam7` | [github.com/mai-3ssam7](https://github.com/mai-3ssam7) |
+| 9 | `@shadwaesam112-ctrl` | [github.com/shadwaesam112-ctrl](https://github.com/shadwaesam112-ctrl) |
+| 10 | `@HaneenRamadan01` | [github.com/HaneenRamadan01](https://github.com/HaneenRamadan01) |
+| 11 | `@Medo_Elsayed` | [github.com/Medo_Elsayed](https://github.com/Medo_Elsayed) |
+| 12 | `@me8553972_cmyk` | [github.com/me8553972_cmyk](https://github.com/me8553972_cmyk) |
+| 13 | `@samehsalama-ai` | [github.com/samehsalama-ai](https://github.com/samehsalama-ai) |
+| 14 | `@i-omar1` | [github.com/i-omar1](https://github.com/i-omar1) |
+| 15 | `@engahmedsabry327-lgtm` | [github.com/engahmedsabry327-lgtm](https://github.com/engahmedsabry327-lgtm) |
+| 16 | `@mazenshokry877-alt` | [github.com/mazenshokry877-alt](https://github.com/mazenshokry877-alt) |
+| 17 | `@elshazily` | [github.com/elshazily](https://github.com/elshazily) |
+| 18 | `@AbdelrahmanAli-lgtm` | [github.com/AbdelrahmanAli-lgtm](https://github.com/AbdelrahmanAli-lgtm) |
+| 19 | `@adam20070707wael-a11y` | [github.com/adam20070707wael-a11y](https://github.com/adam20070707wael-a11y) |
